@@ -1,0 +1,88 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: kyverno-dashboard
+  labels:
+    app: kyverno-dashboard
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: kyverno-dashboard
+  template:
+    metadata:
+      labels:
+        app: kyverno-dashboard
+    spec:
+      serviceAccountName: kyverno-dashboard
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+      - name: dashboard
+        image: docker.io/library/httpd:2.4-alpine
+        ports:
+        - containerPort: 8080
+          name: http
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: false
+          capabilities:
+            drop:
+            - ALL
+        resources:
+          limits:
+            memory: 256Mi
+            cpu: 500m
+          requests:
+            memory: 128Mi
+            cpu: 250m
+        livenessProbe:
+          httpGet:
+            path: /api/health
+            port: 8080
+          initialDelaySeconds: 30
+          periodSeconds: 10
+        readinessProbe:
+          httpGet:
+            path: /api/health
+            port: 8080
+          initialDelaySeconds: 5
+          periodSeconds: 5
+        env:
+        - name: PORT
+          value: "8080"
+        - name: NODE_ENV
+          value: "production"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: kyverno-dashboard
+  labels:
+    app: kyverno-dashboard
+spec:
+  type: ClusterIP
+  ports:
+  - port: 80
+    targetPort: 8080
+    name: http
+  selector:
+    app: kyverno-dashboard
+---
+apiVersion: route.openshift.io/v1
+kind: Route
+metadata:
+  name: kyverno-dashboard
+  labels:
+    app: kyverno-dashboard
+spec:
+  to:
+    kind: Service
+    name: kyverno-dashboard
+  port:
+    targetPort: http
+  tls:
+    termination: edge
+    insecureEdgeTerminationPolicy: Redirect

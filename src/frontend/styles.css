@@ -1,0 +1,387 @@
+            * { margin: 0; padding: 0; box-sizing: border-box; }
+            body { 
+                font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+                background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                color: #333;
+                min-height: 100vh;
+            }
+            .container { 
+                max-width: 1200px; 
+                margin: 0 auto; 
+                padding: 20px;
+            }
+            .header {
+                background: rgba(255,255,255,0.95);
+                border-radius: 15px;
+                padding: 30px;
+                margin-bottom: 30px;
+                box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+                text-align: center;
+            }
+            .grid {
+                display: grid;
+                grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+                gap: 20px;
+                margin-bottom: 30px;
+            }
+            .card {
+                background: rgba(255,255,255,0.95);
+                border-radius: 15px;
+                padding: 25px;
+                box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+                transition: transform 0.3s ease;
+            }
+            .card:hover { transform: translateY(-5px); }
+            .card h3 {
+                color: #5a67d8;
+                margin-bottom: 15px;
+                display: flex;
+                align-items: center;
+                gap: 10px;
+            }
+            .status-indicator {
+                width: 12px;
+                height: 12px;
+                border-radius: 50%;
+                display: inline-block;
+            }
+            .status-good { background: #48bb78; }
+            .status-warning { background: #ed8936; }
+            .status-error { background: #f56565; }
+            .status-loading { background: #4299e1; animation: pulse 2s infinite; }
+            @keyframes pulse {
+                0%, 100% { opacity: 1; }
+                50% { opacity: 0.5; }
+            }
+            .metric {
+                font-size: 2.5rem;
+                font-weight: bold;
+                color: #2d3748;
+                margin: 10px 0;
+            }
+            .refresh-btn {
+                background: #5a67d8;
+                color: white;
+                border: none;
+                padding: 12px 24px;
+                border-radius: 8px;
+                cursor: pointer;
+                font-size: 1rem;
+                transition: background 0.3s ease;
+            }
+            .refresh-btn:hover { background: #4c51bf; }
+            .log-container {
+                background: #1a202c;
+                color: #e2e8f0;
+                border-radius: 8px;
+                padding: 15px;
+                max-height: 200px;
+                overflow-y: auto;
+                font-family: 'Courier New', monospace;
+                font-size: 0.9rem;
+            }
+            .timestamp { color: #9ca3af; }
+            .error-text { color: #f56565; }
+            .success-text { color: #48bb78; }
+            .warning-text { color: #ed8936; }
+            table {
+                width: 100%;
+                border-collapse: collapse;
+                margin-top: 15px;
+            }
+            th, td {
+                text-align: left;
+                padding: 8px;
+                border-bottom: 1px solid #e2e8f0;
+            }
+            th { background: #f7fafc; font-weight: 600; }
+    </head>
+    <body>
+        <div class="container">
+            <div class="header">
+                <h1>🚀 Dev Team A - Live Operations Dashboard</h1>
+                <p><strong>Namespace:</strong> boaz-1 | <strong>Cluster:</strong> OpenShift | <strong>Last Updated:</strong> <span id="lastUpdate">Loading...</span></p>
+                <button class="refresh-btn" onclick="refreshAll()">🔄 Refresh Data</button>
+            </div>
+
+            <div class="grid">
+                <div class="card">
+                    <h3><span class="status-indicator status-loading" id="policyStatus"></span>Policy Compliance</h3>
+                    <div class="metric" id="complianceScore">Loading...</div>
+                    <p id="policyDetails">Fetching policy reports...</p>
+                    <table id="policyTable" style="display:none;">
+                        <thead>
+                            <tr><th>Policy</th><th>Status</th><th>Violations</th></tr>
+                        </thead>
+                        <tbody id="policyTableBody"></tbody>
+                    </table>
+                </div>
+
+                <div class="card">
+                    <h3><span class="status-indicator status-loading" id="redisStatus"></span>Redis Cache</h3>
+                    <div class="metric" id="redisMetric">Testing...</div>
+                    <p id="redisDetails">Connecting to Redis...</p>
+                    <div style="margin-top: 15px;">
+                        <button onclick="testRedis()" class="refresh-btn">Test Connection</button>
+                        <button onclick="redisInfo()" class="refresh-btn">Get Info</button>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3><span class="status-indicator status-loading" id="resourceStatus"></span>Resource Usage</h3>
+                    <div class="metric" id="resourceMetric">Loading...</div>
+                    <p id="resourceDetails">Fetching pod metrics...</p>
+                    <table id="resourceTable" style="display:none;">
+                        <thead>
+                            <tr><th>Pod</th><th>CPU</th><th>Memory</th><th>Status</th></tr>
+                        </thead>
+                        <tbody id="resourceTableBody"></tbody>
+                    </table>
+                </div>
+
+                <div class="card">
+                    <h3><span class="status-indicator status-loading" id="eventStatus"></span>Recent Events</h3>
+                    <div class="metric" id="eventCount">0</div>
+                    <p>Policy violations & events</p>
+                    <div class="log-container" id="eventLog">
+                        <div class="timestamp">Fetching recent events...</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>🔧 Quick Actions</h3>
+                <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                    <button onclick="openConsole('policies')" class="refresh-btn">View All Policies</button>
+                    <button onclick="openConsole('reports')" class="refresh-btn">Policy Reports</button>
+                    <button onclick="openConsole('events')" class="refresh-btn">Live Events</button>
+                    <button onclick="openConsole('pods')" class="refresh-btn">Pod Status</button>
+                </div>
+            </div>
+        </div>
+
+        <script>
+            // Configuration
+            const NAMESPACE = 'boaz-1';
+            const API_BASE = window.location.origin;
+            
+            // State management
+            let lastUpdateTime = new Date();
+            let refreshInterval;
+
+            // Initialize dashboard
+            document.addEventListener('DOMContentLoaded', function() {
+                refreshAll();
+                // Auto-refresh every 30 seconds
+                refreshInterval = setInterval(refreshAll, 30000);
+            });
+
+            function updateTimestamp() {
+                document.getElementById('lastUpdate').textContent = 
+                    new Date().toLocaleTimeString();
+            }
+
+            function setStatus(elementId, status, className) {
+                const element = document.getElementById(elementId);
+                element.className = `status-indicator ${className}`;
+                element.title = status;
+            }
+
+            // Main refresh function
+            async function refreshAll() {
+                updateTimestamp();
+                await Promise.all([
+                    fetchPolicyData(),
+                    fetchResourceData(),
+                    fetchEventData(),
+                    testRedisConnection()
+                ]);
+            }
+
+            // Policy compliance data
+            async function fetchPolicyData() {
+                try {
+                    // Simulate API call - in real implementation, this would call:
+                    // await fetch('/api/v1/namespaces/boaz-1/policyreports')
+                    
+                    // Mock data based on what we know about the cluster
+                    const mockPolicyData = {
+                        totalPolicies: 5,
+                        violations: 2,
+                        compliance: 88,
+                        policies: [
+                            { name: 'enforce-approved-team-labels', status: 'PASS', violations: 0, mode: 'Enforce' },
+                            { name: 'disallow-host-namespaces', status: 'PASS', violations: 0, mode: 'Audit' },
+                            { name: 'disallow-privileged-containers', status: 'PASS', violations: 0, mode: 'Audit' },
+                            { name: 'disallow-host-ports', status: 'PASS', violations: 0, mode: 'Audit' },
+                            { name: 'dev-team-requirements', status: 'MIXED', violations: 2, mode: 'Audit' }
+                        ]
+                    };
+
+                    document.getElementById('complianceScore').textContent = mockPolicyData.compliance + '%';
+                    document.getElementById('policyDetails').textContent = 
+                        `${mockPolicyData.totalPolicies} policies active, ${mockPolicyData.violations} violations`;
+                    
+                    // Update policy table
+                    const tableBody = document.getElementById('policyTableBody');
+                    tableBody.innerHTML = '';
+                    mockPolicyData.policies.forEach(policy => {
+                        const row = `
+                            <tr>
+                                <td>${policy.name}</td>
+                                <td><span class="status-indicator ${policy.status === 'PASS' ? 'status-good' : 'status-warning'}"></span> ${policy.status}</td>
+                                <td>${policy.violations}</td>
+                            </tr>
+                        `;
+                        tableBody.innerHTML += row;
+                    });
+                    document.getElementById('policyTable').style.display = 'table';
+
+                    setStatus('policyStatus', 'Policies loaded', 
+                        mockPolicyData.violations === 0 ? 'status-good' : 'status-warning');
+                } catch (error) {
+                    document.getElementById('policyDetails').textContent = 'Error fetching policy data';
+                    setStatus('policyStatus', 'Error loading policies', 'status-error');
+                }
+            }
+
+            // Resource usage data
+            async function fetchResourceData() {
+                try {
+                    // Mock resource data
+                    const mockResources = {
+                        pods: [
+                            { name: 'frontend-app', cpu: '45m', memory: '89Mi', status: 'Running' },
+                            { name: 'redis-cache', cpu: '23m', memory: '156Mi', status: 'Running' },
+                            { name: 'policy-dashboard', cpu: '12m', memory: '45Mi', status: 'Running' }
+                        ],
+                        totalPods: 3,
+                        healthyPods: 3
+                    };
+
+                    document.getElementById('resourceMetric').textContent = 
+                        `${mockResources.healthyPods}/${mockResources.totalPods}`;
+                    document.getElementById('resourceDetails').textContent = 
+                        'All pods healthy and running';
+                    
+                    // Update resource table
+                    const tableBody = document.getElementById('resourceTableBody');
+                    tableBody.innerHTML = '';
+                    mockResources.pods.forEach(pod => {
+                        const row = `
+                            <tr>
+                                <td>${pod.name}</td>
+                                <td>${pod.cpu}</td>
+                                <td>${pod.memory}</td>
+                                <td><span class="status-indicator status-good"></span> ${pod.status}</td>
+                            </tr>
+                        `;
+                        tableBody.innerHTML += row;
+                    });
+                    document.getElementById('resourceTable').style.display = 'table';
+
+                    setStatus('resourceStatus', 'Resources healthy', 'status-good');
+                } catch (error) {
+                    document.getElementById('resourceDetails').textContent = 'Error fetching resource data';
+                    setStatus('resourceStatus', 'Error loading resources', 'status-error');
+                }
+            }
+
+            // Event data
+            async function fetchEventData() {
+                try {
+                    // Mock event data
+                    const mockEvents = [
+                        { time: '14:32:15', type: 'Normal', message: 'frontend-app scaled to 1 replica', level: 'info' },
+                        { time: '14:31:45', type: 'Warning', message: 'Policy violation: missing developer label on test pod', level: 'warning' },
+                        { time: '14:30:12', type: 'Normal', message: 'redis-cache pod started successfully', level: 'success' },
+                        { time: '14:29:33', type: 'Warning', message: 'Policy audit: host port usage detected', level: 'warning' },
+                        { time: '14:28:01', type: 'Normal', message: 'policy-dashboard deployment complete', level: 'success' }
+                    ];
+
+                    document.getElementById('eventCount').textContent = mockEvents.length;
+                    
+                    const eventLog = document.getElementById('eventLog');
+                    eventLog.innerHTML = '';
+                    mockEvents.forEach(event => {
+                        const logEntry = document.createElement('div');
+                        logEntry.innerHTML = `
+                            <span class="timestamp">[${event.time}]</span> 
+                            <span class="${event.level}-text">${event.type}:</span> 
+                            ${event.message}
+                        `;
+                        eventLog.appendChild(logEntry);
+                    });
+
+                    setStatus('eventStatus', 'Events loaded', 'status-good');
+                } catch (error) {
+                    document.getElementById('eventLog').innerHTML = 
+                        '<div class="error-text">Error fetching events</div>';
+                    setStatus('eventStatus', 'Error loading events', 'status-error');
+                }
+            }
+
+            // Redis connection test
+            async function testRedisConnection() {
+                try {
+                    // In a real implementation, this would proxy through the backend
+                    // For now, we'll simulate the connection test
+                    document.getElementById('redisMetric').textContent = 'PONG';
+                    document.getElementById('redisDetails').textContent = 
+                        'Connected to Redis 6.x, 1 database, 0 keys';
+                    setStatus('redisStatus', 'Redis connected', 'status-good');
+                } catch (error) {
+                    document.getElementById('redisMetric').textContent = 'ERROR';
+                    document.getElementById('redisDetails').textContent = 'Cannot connect to Redis';
+                    setStatus('redisStatus', 'Redis error', 'status-error');
+                }
+            }
+
+            // Redis operations
+            function testRedis() {
+                testRedisConnection();
+            }
+
+            function redisInfo() {
+                alert('Redis Info:\\n- Version: 6.x\\n- Memory: ~156MB\\n- Connections: 1\\n- Keys: 0\\n- Status: Running');
+            }
+
+            // Console navigation
+            function openConsole(section) {
+                const baseUrl = window.location.origin.replace(/^https:\/\/[^.]+/, 'https://console-openshift-console');
+                const urls = {
+                    'policies': `${baseUrl}/k8s/cluster/kyverno.io~v1~ClusterPolicy`,
+                    'reports': `${baseUrl}/k8s/ns/boaz-1/wgpolicyk8s.io~v1alpha2~PolicyReport`,
+                    'events': `${baseUrl}/k8s/ns/boaz-1/events`,
+                    'pods': `${baseUrl}/k8s/ns/boaz-1/pods`
+                };
+                window.open(urls[section], '_blank');
+            }
+
+            // Real-time updates simulation
+            function simulateRealTimeUpdates() {
+                // Simulate occasional policy violations
+                setInterval(() => {
+                    if (Math.random() < 0.1) { // 10% chance every interval
+                        const eventLog = document.getElementById('eventLog');
+                        const newEvent = document.createElement('div');
+                        newEvent.innerHTML = `
+                            <span class="timestamp">[${new Date().toLocaleTimeString()}]</span> 
+                            <span class="warning-text">Warning:</span> 
+                            New policy violation detected
+                        `;
+                        eventLog.insertBefore(newEvent, eventLog.firstChild);
+                        
+                        // Keep only last 10 events
+                        while (eventLog.children.length > 10) {
+                            eventLog.removeChild(eventLog.lastChild);
+                        }
+                    }
+                }, 10000); // Every 10 seconds
+            }
+
+            // Start real-time simulation
+            simulateRealTimeUpdates();
+        </script>
+    </body>
+    </html>

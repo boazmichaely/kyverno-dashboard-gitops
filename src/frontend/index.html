@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kyverno Policy Dashboard - Live</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🛡️ Kyverno Policy Dashboard</h1>
+            <p><strong>Namespace:</strong> <span id="currentNamespace">boaz-1</span> | <strong>Cluster:</strong> OpenShift | <strong>Last Updated:</strong> <span id="lastUpdate"></span></p>
+            <button class="btn" onclick="refreshData()">🔄 Refresh</button>
+            <span id="loadingIndicator" class="loading hidden">Loading...</span>
+        </div>
+
+        <div class="summary-grid">
+            <div class="summary-card">
+                <h3>📈 Overall Compliance</h3>
+                <div class="metric compliance" id="overallCompliance">--</div>
+                <div class="compliance-bar">
+                    <div class="compliance-fill" id="complianceFill"></div>
+                    <div class="compliance-text" id="complianceText">Loading...</div>
+                </div>
+                <p id="complianceSummary">Loading compliance data...</p>
+            </div>
+            
+            <div class="summary-card">
+                <h3>🚦 Policy Types</h3>
+                <div class="metric" style="color: #5a67d8;" id="policyCount">--</div>
+                <p id="policyBreakdown">Loading policy data...</p>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>📋 Active Policies Overview</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Policy</th>
+                        <th>Scope</th>
+                        <th>Mode</th>
+                        <th>Status</th>
+                        <th>Description</th>
+                    </tr>
+                </thead>
+                <tbody id="policiesTableBody">
+                    <tr><td colspan="5">Loading policies...</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="card">
+            <h3>📊 Policy Reports - By Resource</h3>
+            <p style="margin-bottom: 15px;"><em>Click on any resource name to expand and see detailed PolicyReport data. Click timestamp to view raw report.</em></p>
+            
+            <table>
+                <thead>
+                    <tr>
+                        <th>Resource Name</th>
+                        <th>Type</th>
+                        <th>Pass</th>
+                        <th>Fail</th>
+                        <th>Compliance</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody id="resourcesTableBody">
+                    <tr><td colspan="6">Loading resources...</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="card">
+            <h3>🎯 Policy Reports - By Policy</h3>
+            <p style="margin-bottom: 15px;"><em>Click on any policy name to expand and see which resources it affects. Click timestamp to view raw report.</em></p>
+            
+            <table>
+                <thead>
+                    <tr>
+                        <th>Policy Name</th>
+                        <th>Category</th>
+                        <th>Affected Resources</th>
+                        <th>Pass</th>
+                        <th>Fail</th>
+                        <th>Compliance</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody id="policiesReportTableBody">
+                    <tr><td colspan="7">Loading policy reports...</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="card">
+            <h3>🔗 Console & Management Links</h3>
+            <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                <button onclick="openConsole('clusterpolicies')" class="btn">📋 Cluster Policies</button>
+                <button onclick="openConsole('namespacepolicies')" class="btn">🎯 Namespace Policies</button>
+                <button onclick="openConsole('reports')" class="btn">📊 Raw Policy Reports</button>
+                <button onclick="openConsole('events')" class="btn">🔔 Live Events</button>
+                <button onclick="openConsole('pods')" class="btn">🚀 Pod Status</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>

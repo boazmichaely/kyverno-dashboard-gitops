@@ -1,0 +1,103 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: kyverno-dashboard-static
+  namespace: boaz-1
+  labels:
+    app: kyverno-dashboard-static
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: kyverno-dashboard-static
+  template:
+    metadata:
+      labels:
+        app: kyverno-dashboard-static
+    spec:
+      serviceAccountName: kyverno-dashboard
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+      - name: dashboard
+        image: registry.redhat.io/ubi8/httpd-24:1-161
+        ports:
+        - containerPort: 8080
+          name: http
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: false
+          capabilities:
+            drop:
+            - ALL
+        resources:
+          limits:
+            memory: 256Mi
+            cpu: 500m
+          requests:
+            memory: 128Mi
+            cpu: 250m
+        env:
+        - name: HTTPD_PORT
+          value: "8080"
+        volumeMounts:
+        - name: dashboard-content
+          mountPath: /var/www/html
+      volumes:
+      - name: dashboard-content
+        configMap:
+          name: kyverno-test-content
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: kyverno-test-content
+  namespace: boaz-1
+data:
+  index.html: |
+    <!DOCTYPE html>
+    <html>
+    <head><title>Dynamic Dashboard Test</title></head>
+    <body>
+    <h1>🧪 Testing Dynamic Dashboard Structure</h1>
+    <p>This is a test page to verify deployment works before using custom image.</p>
+    <ul>
+    <li>✅ RBAC Applied</li>
+    <li>✅ Deployment Created</li>
+    <li>✅ Service Created</li>
+    <li>✅ Route Created</li>
+    <li>🔄 Testing Custom Image Next</li>
+    </ul>
+    </body>
+    </html>
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: kyverno-dashboard-static
+  namespace: boaz-1
+spec:
+  type: ClusterIP
+  ports:
+  - port: 80
+    targetPort: 8080
+    name: http
+  selector:
+    app: kyverno-dashboard-static
+---
+apiVersion: route.openshift.io/v1
+kind: Route
+metadata:
+  name: kyverno-dashboard-static
+  namespace: boaz-1
+spec:
+  to:
+    kind: Service
+    name: kyverno-dashboard-static
+  port:
+    targetPort: http
+  tls:
+    termination: edge
+    insecureEdgeTerminationPolicy: Redirect
