@@ -21,7 +21,7 @@ app.get('/api/health', (req, res) => {
 
 app.get('/api/policyreports', async (req, res) => {
   try {
-    const namespace = req.query.namespace || 'boaz-1';
+    const namespace = getNamespaceFromRequest(req);
     
     // Get PolicyReports
     const reports = await customApi.listNamespacedCustomObject(
@@ -54,7 +54,7 @@ app.get('/api/policies', async (req, res) => {
     );
     
     // Get Namespace Policies
-    const namespace = req.query.namespace || 'boaz-1';
+    const namespace = getNamespaceFromRequest(req);
     const namespacePolicies = await customApi.listNamespacedCustomObject(
       'kyverno.io',
       'v1',
