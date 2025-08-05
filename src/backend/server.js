@@ -2,6 +2,28 @@ const express = require('express');
 const k8s = require('@kubernetes/client-node');
 const path = require('path');
 
+
+// ============================================================================
+// CONFIGURATION & ENVIRONMENT VARIABLES
+// ============================================================================
+
+/**
+ * Server configuration loaded from environment variables with sensible defaults.
+ * All configuration should be externalized to support different environments.
+ */
+const CONFIG = {
+  // Server settings
+  PORT: process.env.PORT || 8080,
+  NODE_ENV: process.env.NODE_ENV || "development",
+  
+  // Kubernetes settings
+  DEFAULT_NAMESPACE: process.env.DEFAULT_NAMESPACE || "default",
+  KUBECONFIG_PATH: process.env.KUBECONFIG_PATH || undefined,
+  
+  // Logging settings
+  LOG_LEVEL: process.env.LOG_LEVEL || "info",
+  ENABLE_REQUEST_LOGGING: process.env.ENABLE_REQUEST_LOGGING === "true",
+};
 const app = express();
 const port = process.env.PORT || 8080;
 
@@ -11,6 +33,28 @@ kc.loadFromDefault();
 const customApi = kc.makeApiClient(k8s.CustomObjectsApi);
 const coreApi = kc.makeApiClient(k8s.CoreV1Api);
 
+
+// ============================================================================
+// UTILITY FUNCTIONS
+// ============================================================================
+
+/**
+ * Safely gets a namespace parameter from request, with fallback to default.
+ * Validates namespace name to prevent injection attacks.
+ * 
+ * @param {Object} req - Express request object
+ * @returns {string} - Validated namespace name
+ */
+function getNamespaceFromRequest(req) {
+  const namespace = req.query.namespace || req.params.namespace || CONFIG.DEFAULT_NAMESPACE;
+  
+  // Basic validation for Kubernetes namespace naming rules
+  if (!/^[a-z0-9]([-a-z0-9]*[a-z0-9])?$/.test(namespace)) {
+    throw new Error(`Invalid namespace name: ${namespace}`);
+  }
+  
+  return namespace;
+}
 // Serve static files
 app.use(express.static(path.join(__dirname, '../frontend')));
 
@@ -212,6 +256,6 @@ function calculateSummary(resources) {
 }
 
 // Start server
-app.listen(port, () => {
-  console.log(`Kyverno Dashboard API server running on port ${port}`);
+app.listen(CONFIG.PORT, () => {
+  console.log(`Kyverno Dashboard API server running on port ${CONFIG.PORT}`);
 });
